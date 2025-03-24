@@ -1,0 +1,138 @@
+
+#include <stdlib.h>
+
+#include "ADTVector.h"
+#include "ADTList.h"
+#include "state.h"
+
+
+// Οι ολοκληρωμένες πληροφορίες της κατάστασης του παιχνιδιού.
+// Ο τύπος State είναι pointer σε αυτό το struct, αλλά το ίδιο το struct
+// δεν είναι ορατό στον χρήστη.
+
+struct state {
+	Vector objects;			// περιέχει στοιχεία Object (μήλα, αετοί)
+	struct state_info info;	// Γενικές πληροφορίες για την κατάσταση του παιχνιδιού
+	int frame_counter;      // Μετρητής frames
+};
+
+
+// Bοηθητικές συναρτήσεις /////////////////////////////////////////////////////////////////////////////////
+//
+// Δημιουργεί και επιστρέφει ένα αντικείμενο
+static Object create_object(ObjectType type, Vector2 position, double size, Direction direction) {
+	Object obj = malloc(sizeof(*obj));
+	obj->type = type;
+	obj->position = position;
+	obj->size = size;
+	obj->direction = direction;
+	return obj;
+}
+
+// Δημιουργεί και επιστρέφει ένα διάνυσμα
+static Vector2* create_vector(Vector2 value) {
+	Vector2* res = malloc(sizeof(*res));
+	*res = value;
+	return res;
+}
+
+// Επιστρέφει ένα διάνυσμα μετατοπισμένο κατά distance στην κατεύθυνση dir σε σχέση με το vec
+static Vector2 move_in_direction(Vector2 vec, Direction dir, float distance) {
+	Vector2 res = vec;
+	switch (dir) {
+	    case UP:    res.y -= distance; break;
+	    case DOWN:  res.y += distance; break;
+	    case RIGHT: res.x += distance; break;
+	    case LEFT:  res.x -= distance; break;
+	}
+	return res;
+}
+
+// Επιστρέφει τη θέση του κεφαλιού του φιδιού
+static Vector2 snake_head_pos(List snake) {
+	return *(Vector2*)list_node_value(snake, list_last(snake));
+}
+
+// Επιστρέφει έναν τυχαίο πραγματικό αριθμό στο διάστημα [min,max]
+static double randf(double min, double max) {
+	return min + (double)rand() / RAND_MAX * (max - min);
+}
+
+// Επιστρέφει έναν τυχαίο ακέραιο αριθμό στο διάστημα [min,max]
+static int randi(int min, int max) {
+	return min + rand() % (max - min + 1);
+}
+
+// Δημιουργεί num αντικείμενα σε τυχαία απόσταση από το φίδι, και με τυχαία κατεύθυνση κίνησης
+static void add_random_objects(State state, ObjectType type, int num) {
+	Vector2 head_pos = snake_head_pos(state->info.snake);
+   
+	for (int i = 0; i < num; i++) {
+	    // Τυχαία θέση και κατεύθυνση
+	    Vector2 position = move_in_direction(head_pos, randi(0, 3), randf(MIN_DIST, MAX_DIST));
+	    Direction dir = randi(0, 3);
+
+	    int size = type == APPLE ? APPLE_SIZE : EAGLE_SIZE;
+	    Object obj = create_object(type, position, size, dir);
+	    vector_insert_last(state->objects, obj);
+	}
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+// Δημιουργεί και επιστρέφει την αρχική κατάσταση του παιχνιδιού
+
+State state_create() {
+	// Δημιουργία του state
+	State state = malloc(sizeof(*state));
+
+	// Γενικές πληροφορίες
+	state->info.playing = true;			// Το παιχνίδι ξεκινάει αμέσως
+	state->info.paused = false;			// Χωρίς να είναι paused
+	state->info.score = 0;				// Αρχικό σκορ 0
+	state->frame_counter = 0;			// Αρχικό frame 0
+
+	// Δημιουργούμε το φίδι
+	state->info.snake = list_create(free);													// αυτόματη αποδέσμευση μνήμης
+	list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
+	list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){-SNAKE_SIZE, 0}));// ουρά
+
+	state->info.snake_direction = RIGHT;	// Αρχική κίνηση προς τα δεξιά
+
+	// Δημιουργούμε το vector των αντικειμένων, και προσθέτουμε αντικείμενα
+	state->objects = vector_create(0, NULL);
+
+	add_random_objects(state, APPLE, MIN_APPLES_NUM);
+	add_random_objects(state, EAGLE, MIN_EAGLES_NUM);
+
+	return state;
+}
+
+// Επιστρέφει τις βασικές πληροφορίες του παιχνιδιού στην κατάσταση state
+
+StateInfo state_info(State state) {
+	// Προς υλοποίηση
+	return NULL;
+}
+
+// Επιστρέφει μια λίστα με όλα τα αντικείμενα του παιχνιδιού στην κατάσταση state,
+// των οποίων η θέση position βρίσκεται εντός του παραλληλογράμμου με πάνω αριστερή
+// γωνία top_left και κάτω δεξιά bottom_right.
+
+List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
+	// Προς υλοποίηση
+	return NULL;
+}
+
+// Ενημερώνει την κατάσταση state του παιχνιδιού μετά την πάροδο 1 frame.
+// Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
+
+void state_update(State state, KeyState keys) {
+	// Προς υλοποίηση
+}
+
+// Καταστρέφει την κατάσταση state ελευθερώνοντας τη δεσμευμένη μνήμη.
+
+void state_destroy(State state) {
+	// Προς υλοποίηση
+}
