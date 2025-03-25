@@ -111,8 +111,7 @@ State state_create() {
 // Επιστρέφει τις βασικές πληροφορίες του παιχνιδιού στην κατάσταση state
 
 StateInfo state_info(State state) {
-	// Προς υλοποίηση
-	return NULL;
+	return &state->info;//epistrefei to info mesa apo to state struct
 }
 
 // Επιστρέφει μια λίστα με όλα τα αντικείμενα του παιχνιδιού στην κατάσταση state,
@@ -120,8 +119,17 @@ StateInfo state_info(State state) {
 // γωνία top_left και κάτω δεξιά bottom_right.
 
 List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
-	// Προς υλοποίηση
-	return NULL;
+	List so=list_create(NULL);//friaxnei ena list
+	for (int i=0; i< vector_size(&state->objects); i++){
+		Object obj = malloc(sizeof(*obj));//ftiaxnei to object
+		obj=vector_get_at(state->objects,i);//pernei to object sthn thesh i apo to vector
+		if((obj->type == APPLE || obj->type == EAGLE) && top_left.x <= obj->position.x && top_left.y <= obj->position.y && bottom_right.x >= obj->position.x && bottom_right.y >= obj->position.x){
+			//h if elenxei an to obj einai apple h eagle kai an einai entos toy orthogonioy
+			list_insert_next(so,LIST_BOF,obj);//eisagei sthn so to obj
+		}
+	}
+
+	return so;
 }
 
 // Ενημερώνει την κατάσταση state του παιχνιδιού μετά την πάροδο 1 frame.
