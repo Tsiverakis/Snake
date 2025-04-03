@@ -120,7 +120,7 @@ StateInfo state_info(State state) {
 
 List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 	List so=list_create(NULL);//friaxnei ena list
-	for (int i=0; i< vector_size(&state->objects); i++){
+	for (int i=0; i< vector_size(state->objects); i++){
 		Object obj = malloc(sizeof(*obj));//ftiaxnei to object
 		obj=vector_get_at(state->objects,i);//pernei to object sthn thesh i apo to vector
 		if((obj->type == APPLE || obj->type == EAGLE) && top_left.x <= obj->position.x && top_left.y <= obj->position.y && bottom_right.x >= obj->position.x && bottom_right.y >= obj->position.x){
