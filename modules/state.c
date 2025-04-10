@@ -1,9 +1,9 @@
 
 #include <stdlib.h>
 
-#include "ADTVector.h"
-#include "ADTList.h"
-#include "state.h"
+#include "../include/ADTVector.h"
+#include "../include/ADTList.h"
+#include "../include/state.h"
 
 
 // Οι ολοκληρωμένες πληροφορίες της κατάστασης του παιχνιδιού.
@@ -91,7 +91,7 @@ State state_create() {
 	state->info.paused = false;			// Χωρίς να είναι paused
 	state->info.score = 0;				// Αρχικό σκορ 0
 	state->frame_counter = 0;			// Αρχικό frame 0
-
+	state->info.game_over = false;
 	// Δημιουργούμε το φίδι
 	state->info.snake = list_create(free);													// αυτόματη αποδέσμευση μνήμης
 	list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
@@ -136,11 +136,56 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 // Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
 
 void state_update(State state, KeyState keys) {
-	// Προς υλοποίηση
+	if(keys-> enter && state->info.game_over == true){
+		state->info.game_over = false;
+		return;
+	}
+	if(keys->p && state->info.playing== true){//an paththei to p tote analoga se ti katastash brisketai to game thn allazei katallhla
+		state->info.paused = true;
+		state->info.playing = false;
+		return ;
+	}else if (keys->p && state->info.playing== false){
+		state->info.paused = false;
+		state->info.playing = true;
+		return ;
+	}
+	state->frame_counter++;
+	if(keys->n && state->info.paused== true){// an to game einai paused kai paththei to n tote to frame counter gienete 1 gia na mpei mia fora sta parakato kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
+		state->frame_counter=UPDATE_STATE_FRAMES;
+	}
+if(state->frame_counter==UPDATE_STATE_FRAMES){
+
+		Vector2 head_pos= snake_head_pos(state->info.snake);
+		Vector2 new_head_pos;
+		if(keys->down && state->info.snake_direction != UP){//analoga me to poy prepei na kinhthei arxikopoiei to new head pos pros ayth thn kateythinsh
+			new_head_pos = move_in_direction(head_pos, keys->down, SNAKE_SIZE);
+		}else if(keys->up && state->info.snake_direction != DOWN){
+			new_head_pos = move_in_direction(head_pos, keys->up, SNAKE_SIZE);
+		}else if(keys->left && state->info.snake_direction != RIGHT){
+			new_head_pos = move_in_direction(head_pos, keys->left, SNAKE_SIZE);
+		}else if(keys->right && state->info.snake_direction != LEFT){
+			new_head_pos = move_in_direction(head_pos, keys->right, SNAKE_SIZE);
+		}else if(keys->down && state->info.snake_direction == UP){// an o xrhsths pataei na kinhthei pros thn antitheth kateythinsh apo aythn poy exei to snake tote synexizei na kinhte pros thn idia kateythinsh
+			new_head_pos = move_in_direction(head_pos,state->info.snake_direction , SNAKE_SIZE);
+		}else if(keys->up && state->info.snake_direction == DOWN){
+			new_head_pos = move_in_direction(head_pos, state->info.snake_direction, SNAKE_SIZE);
+		}else if(keys->left && state->info.snake_direction == RIGHT){
+			new_head_pos = move_in_direction(head_pos, state->info.snake_direction, SNAKE_SIZE);
+		}else if(keys->right && state->info.snake_direction == LEFT){
+			new_head_pos = move_in_direction(head_pos, state->info.snake_direction, SNAKE_SIZE);
+		}
+		list_insert_next(state->info.snake,list_last(state->info.snake),create_vector(new_head_pos));
+		list_remove_next(state->info.snake,LIST_BOF);
+		state->frame_counter=0;
+		return;
+	}
+	
+	
+	
 }
 
 // Καταστρέφει την κατάσταση state ελευθερώνοντας τη δεσμευμένη μνήμη.
 
-void state_destroy(State state) {
+//void state_destroy(State state) {
 	// Προς υλοποίηση
-}
+//}

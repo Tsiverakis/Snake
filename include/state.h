@@ -41,11 +41,13 @@ typedef struct state_info {
 	bool playing;				// true αν το παιχνίδι είναι ενεργό (false μετά από game over)
 	bool paused;				// true αν το παιχνίδι είναι paused
 	int score;					// το τρέχον σκορ
+	bool game_over;				//metablhth gia otan xanei
 }* StateInfo;
 
 // Πληροφορίες για το ποια πλήκτρα είναι πατημένα
 typedef struct key_state {
-	bool up;						// true αν το αντίστοιχο πλήκτρο είναι πατημένο
+	bool up;
+	bool down;						// true αν το αντίστοιχο πλήκτρο είναι πατημένο
 	bool left;
 	bool right;
 	bool enter;

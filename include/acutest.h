@@ -46,7 +46,7 @@
  *   TEST_LIST = {
  *       { "test1_name", test1_func_ptr },
  *       { "test2_name", test2_func_ptr },
- *       ...
+ *       { "test3_name", test3_func_ptr },
  *       { 0 }
  *   };
  *
