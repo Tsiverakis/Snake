@@ -136,7 +136,6 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 // Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
 bool game_over=true;
 void state_update(State state, KeyState keys) {
-	state->frame_counter++;//prosthetei kathe fora poy kaleite h update dhladh kathe ena frame
 	Vector2 head_pos= snake_head_pos(state->info.snake);
 	int aflag=0;
 	Vector2 new_head_pos;
@@ -148,11 +147,12 @@ void state_update(State state, KeyState keys) {
 		// elenxos gia aetoys kai mhla
 		min_eagles_apples(state,head_pos);
 	
-		if(keys->n && state->info.paused== true){// an to game einai paused kai paththei to n tote to frame counter gienete update state frames gia na mpei mia fora sta parakato kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
-			state->frame_counter=UPDATE_STATE_FRAMES;
+		//kanei th leitoyrgia toy n
+		n_key(keys,state);
+
+		if(state->info.playing){//an to game den einai paused
+			state->frame_counter++;//prosthetei kathe fora poy kaleite h update dhladh kathe ena frame
 		}
-	
-		
 	
 		if(state->frame_counter==UPDATE_STATE_FRAMES){
 	
@@ -170,10 +170,8 @@ void state_update(State state, KeyState keys) {
 			
 			state->frame_counter=0;
 		}
-		
-		
-		
 	}
+
 	//meta apo kathe update kanei ola ta keys false
 	keys_false(keys);
 	return;
@@ -235,6 +233,12 @@ void min_eagles_apples(State state, Vector2 head_pos){
 			add_random_objects(state, APPLE, MIN_APPLES_NUM - apples);
 		}
 		return;
+}
+
+void n_key(KeyState keys, State state){
+	if(keys->n && state->info.paused == true){// an to game einai paused kai paththei to n tote to frame counter gienete update state frames gia na mpei mia sto komati poy kanei tis allges kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
+		state->frame_counter=UPDATE_STATE_FRAMES;
+	}
 }
 
 void change_direction(State state, KeyState keys){

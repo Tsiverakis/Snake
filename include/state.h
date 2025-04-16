@@ -89,6 +89,8 @@ void pause_unpause(KeyState keys, State state);
 
 void min_eagles_apples(State state, Vector2 head_pos);
 
+void n_key(KeyState keys, State state);
+
 void change_direction(State state, KeyState keys);
 
 void move_head(Vector2 new_head_pos, Vector2 head_pos, State state);
