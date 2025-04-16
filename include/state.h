@@ -41,7 +41,6 @@ typedef struct state_info {
 	bool playing;				// true αν το παιχνίδι είναι ενεργό (false μετά από game over)
 	bool paused;				// true αν το παιχνίδι είναι paused
 	int score;					// το τρέχον σκορ
-	bool game_over;				//metablhth gia otan xanei
 }* StateInfo;
 
 // Πληροφορίες για το ποια πλήκτρα είναι πατημένα
@@ -81,3 +80,21 @@ void state_update(State state, KeyState keys);
 // Καταστρέφει την κατάσταση state ελευθερώνοντας τη δεσμευμένη μνήμη.
 
 void state_destroy(State state);
+
+//dikes moy synarthseis gia tis askhseis 2,3
+
+void enter(KeyState keys, bool game_over, State state);
+
+void pause_unpause(KeyState keys, State state);
+
+void min_eagles_apples(State state, Vector2 head_pos);
+
+void change_direction(State state, KeyState keys);
+
+void move_head(Vector2 new_head_pos, Vector2 head_pos, State state);
+
+void move_eagles(State state);
+
+void collisions(State state, Vector2 new_head_pos, int aflag);
+
+void keys_false(KeyState keys);

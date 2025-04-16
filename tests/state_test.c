@@ -6,10 +6,10 @@
 
 #include <stdlib.h>
 #include <math.h>
-#include "acutest.h"
-#include "ADTVector.h"			// Απλή βιβλιοθήκη για unit testing
+#include "../include/acutest.h"
+#include "../include/ADTVector.h"			// Απλή βιβλιοθήκη για unit testing
 
-#include "state.h"
+#include "../include/state.h"
 
 struct state {
 	Vector objects;			// περιέχει στοιχεία Object (μήλα, αετοί)
@@ -75,16 +75,168 @@ void test_state_create() {
 void test_state_update() {
 	State state = state_create();
 	TEST_ASSERT(state != NULL && state_info(state) != NULL);
-
+	Vector2 head_pos= snake_head_pos(state);
 	// Πληροφορίες για τα πλήκτρα (αρχικά κανένα δεν είναι πατημένο)
 	struct key_state keys = { false, false, false, false, false, false };
 	
+
+	//elenxos gia to enter
+	bool game_over= true;
+	keys.enter = true;
+	state_update(state, &keys);
+	TEST_ASSERT(!game_over);
+
 	// Χωρίς κανένα πλήκτρο, το φίδι μετακινείται προς τα δεξιά
 	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
 		state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
 	TEST_ASSERT( vec2_equal( snake_head_pos(state), (Vector2){SNAKE_SIZE,0}) );
 	TEST_ASSERT( state_info(state)->snake_direction == RIGHT );
+
+	
+	
+
+
+	//elenxoi gia thn swsth epilogh ths kateythinshs
+
+	//elenxos gia right
+	keys.right = true;
+	state_update(state, &keys);
+	if(state->info.snake_direction != LEFT){
+		TEST_ASSERT(state_info(state)->snake_direction == RIGHT);
+	}
+	keys.right=false;
+
+	keys.down = true;
+	state_update(state,&keys);
+	keys.down = false;
+
+	keys.left = true;
+	state_update(state,&keys);
+	keys.left = false;
+
+	keys.right = true;
+	if(state_info(state)->snake_direction == LEFT){
+		TEST_ASSERT(state_info(state)->snake_direction == LEFT);
+	}
+	keys.right = false;
+	keys.left = false;
+
+	//elenxoi gia left
+	keys.left = true;
+	state_update(state, &keys);
+	if(state->info.snake_direction != RIGHT){
+		TEST_ASSERT(state_info(state)->snake_direction == LEFT);
+	}
+	keys.left=false;
+
+	keys.down = true;
+	state_update(state,&keys);
+	keys.down = false;
+
+	keys.right = true;
+	state_update(state,&keys);
+	keys.right = false;
+
+	keys.left = true;
+	if(state_info(state)->snake_direction == RIGHT){
+		TEST_ASSERT(state_info(state)->snake_direction == RIGHT);
+	}
+	keys.right = false;
+	keys.left = false;
+
+	//elenxoi gia down
+
+	keys.down = true;
+	state_update(state, &keys);
+	if(state->info.snake_direction != UP){
+		TEST_ASSERT(state_info(state)->snake_direction == DOWN);
+	}
+	keys.down=false;
+
+	keys.left = true;
+	state_update(state,&keys);
+	keys.left = false;
+
+	keys.up = true;
+	state_update(state,&keys);
+	keys.up = false;
+
+	keys.down = true;
+	if(state_info(state)->snake_direction == UP){
+		TEST_ASSERT(state_info(state)->snake_direction == UP);
+	}
+	keys.down = false;
+	keys.up = false;
+
+	//elenxoi gia up
+	keys.up = true;
+	state_update(state, &keys);
+	if(state->info.snake_direction != DOWN){
+		TEST_ASSERT(state_info(state)->snake_direction == UP);
+	}
+	keys.up=false;
+
+	keys.left = true;
+	state_update(state,&keys);
+	keys.left = false;
+
+	keys.down = true;
+	state_update(state,&keys);
+	keys.down = false;
+
+	keys.up = true;
+	if(state_info(state)->snake_direction == DOWN){
+		TEST_ASSERT(state_info(state)->snake_direction == DOWN);
+	}
+	keys.up = false;
+	keys.down = false;
+
+
+	
+
+	//elenxos gia ta min apple num kai min eagle num
+	double b,distance;
+	head_pos= snake_head_pos(state);
+	for(int i =0; i<vector_size(state->objects); i++){
+		Object obj = vector_get_at(state->objects,i);
+		b = (obj->position.x - head_pos.x) * (obj->position.x - head_pos.x) + (obj->position.y - head_pos.y) * (obj->position.y - head_pos.y);
+		distance= sqrt(b);//briskei thn apostash toy head me to object
+		if(distance <= MAX_DIST && (obj->type == EAGLE || obj->type == APPLE)){//an einai entos toy max dist metraei to object
+			//remove object
+		}
+	}
+
+	state_update(state,&keys);
+
+	int apples=0,eagles=0;
+	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
+		Object obj = vector_get_at(state->objects,i);
+		b = (obj->position.x - head_pos.x) * (obj->position.x - head_pos.x) + (obj->position.y - head_pos.y) * (obj->position.y - head_pos.y);
+		distance= sqrt(b);//briskei thn apostash toy head me to object
+		if(distance <= MAX_DIST){//an einai entos toy max dist metraei to object
+			if(obj->type == EAGLE){
+				eagles++;
+			}else{
+				apples++;
+			}
+		}
+	}
+
+	TEST_ASSERT(apples >= MIN_APPLES_NUM);
+	TEST_ASSERT(eagles >= MIN_EAGLES_NUM);
+	
+	//elenxos gia thn kinhsh toy kefalioy
+
+	head_pos.x = 0;
+	head_pos.y=0;
+	keys.right = true;
+	state_update(state, &keys);
+	TEST_ASSERT(head_pos.x != 0);
+	TEST_ASSERT(head_pos.y != 0);
+
+
+	
 
 }
 	// Προσθέστε επιπλέον ελέγχους
@@ -125,7 +277,7 @@ void test_state_update() {
 // Λίστα με όλα τα tests προς εκτέλεση
 TEST_LIST = {
 	{ "test_state_create", test_state_create },
-	//{ "test_state_update", test_state_update },
+	{ "test_state_update", test_state_update },
 	{ "test_state_objects", test_state_objects },
 
 	{ NULL, NULL } // τερματίζουμε τη λίστα με NULL
