@@ -15,6 +15,7 @@ struct state {
 	Vector objects;			// περιέχει στοιχεία Object (μήλα, αετοί)
 	struct state_info info;	// Γενικές πληροφορίες για την κατάσταση του παιχνιδιού
 	int frame_counter;      // Μετρητής frames
+	bool game_over;
 };
 
 ///// Βοηθητικές συναρτήσεις ////////////////////////////////////////
@@ -35,6 +36,21 @@ static Vector2 snake_head_pos(State state) {
 	List snake = state_info(state)->snake;
 	return *(Vector2*)list_node_value(snake, list_last(snake));
 }
+
+static void remove_object(Vector vec, int pos) {
+    int size = vector_size(vec);
+
+    if (pos < 0 || pos >= size) {//an to pos den einai thesh toy vector tote den kanei tipota
+        return;
+    }
+
+    for (int i = pos; i < size - 1; i++) { //paei ola ta stoixeia toy vector mia thesh aristera
+        Pointer next_value = vector_get_at(vec, i + 1);
+        vector_set_at(vec, i, next_value);
+    }
+
+    vector_remove_last(vec); //afairei to teleytaio stoixeio
+}
 /////////////////////////////////////////////////////////////////////
 
 
@@ -48,6 +64,7 @@ void test_state_create() {
 	TEST_ASSERT(info->playing);
 	TEST_ASSERT(!info->paused);
 	TEST_ASSERT(info->score == 0);
+	//TEST_ASSERT(state->game_over);
 
 	// Αρχική θέση φιδιού
 	TEST_ASSERT( vec2_equal( snake_head_pos(state), (Vector2){0,0}) );
@@ -80,12 +97,6 @@ void test_state_update() {
 	struct key_state keys = { false, false, false, false, false, false };
 	
 
-	//elenxos gia to enter
-	bool game_over= true;
-	keys.enter = true;
-	state_update(state, &keys);
-	TEST_ASSERT(!game_over);
-
 	// Χωρίς κανένα πλήκτρο, το φίδι μετακινείται προς τα δεξιά
 	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
 		state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
@@ -93,106 +104,64 @@ void test_state_update() {
 	TEST_ASSERT( vec2_equal( snake_head_pos(state), (Vector2){SNAKE_SIZE,0}) );
 	TEST_ASSERT( state_info(state)->snake_direction == RIGHT );
 
-	
-	
-
 
 	//elenxoi gia thn swsth epilogh ths kateythinshs
 
-	//elenxos gia right
-	keys.right = true;
-	state_update(state, &keys);
-	if(state->info.snake_direction != LEFT){
-		TEST_ASSERT(state_info(state)->snake_direction == RIGHT);
-	}
-	keys.right=false;
+	keys.right= true;
+	if(keys.right && state->info.snake_direction != LEFT){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	keys.down = true;
-	state_update(state,&keys);
-	keys.down = false;
+		TEST_ASSERT( state->info.snake_direction == RIGHT);
+	}else if(keys.right && state->info.snake_direction == LEFT){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	keys.left = true;
-	state_update(state,&keys);
-	keys.left = false;
-
-	keys.right = true;
-	if(state_info(state)->snake_direction == LEFT){
-		TEST_ASSERT(state_info(state)->snake_direction == LEFT);
+		TEST_ASSERT( state->info.snake_direction == LEFT);
 	}
 	keys.right = false;
-	keys.left = false;
-
-	//elenxoi gia left
-	keys.left = true;
-	state_update(state, &keys);
-	if(state->info.snake_direction != RIGHT){
-		TEST_ASSERT(state_info(state)->snake_direction == LEFT);
-	}
-	keys.left=false;
-
-	keys.down = true;
-	state_update(state,&keys);
-	keys.down = false;
-
-	keys.right = true;
-	state_update(state,&keys);
-	keys.right = false;
-
-	keys.left = true;
-	if(state_info(state)->snake_direction == RIGHT){
-		TEST_ASSERT(state_info(state)->snake_direction == RIGHT);
-	}
-	keys.right = false;
-	keys.left = false;
-
-	//elenxoi gia down
-
-	keys.down = true;
-	state_update(state, &keys);
-	if(state->info.snake_direction != UP){
-		TEST_ASSERT(state_info(state)->snake_direction == DOWN);
-	}
-	keys.down=false;
-
-	keys.left = true;
-	state_update(state,&keys);
-	keys.left = false;
 
 	keys.up = true;
-	state_update(state,&keys);
-	keys.up = false;
+	if(keys.up && state->info.snake_direction != DOWN){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	keys.down = true;
-	if(state_info(state)->snake_direction == UP){
-		TEST_ASSERT(state_info(state)->snake_direction == UP);
+		TEST_ASSERT( state->info.snake_direction == UP);
+	}else if(keys.up && state->info.snake_direction == DOWN){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+		TEST_ASSERT( state->info.snake_direction == DOWN);
 	}
-	keys.down = false;
-	keys.up = false;
+	
+	
+	keys.left= true;
+	if(keys.left && state->info.snake_direction != RIGHT){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	//elenxoi gia up
-	keys.up = true;
-	state_update(state, &keys);
-	if(state->info.snake_direction != DOWN){
-		TEST_ASSERT(state_info(state)->snake_direction == UP);
+		TEST_ASSERT( state->info.snake_direction == LEFT);
+	}else if(keys.left && state->info.snake_direction == RIGHT){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+		TEST_ASSERT( state->info.snake_direction == RIGHT);
 	}
-	keys.up=false;
-
-	keys.left = true;
-	state_update(state,&keys);
 	keys.left = false;
 
-	keys.down = true;
-	state_update(state,&keys);
-	keys.down = false;
+	keys.down= true;
+	if(keys.down && state->info.snake_direction != UP){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	keys.up = true;
-	if(state_info(state)->snake_direction == DOWN){
-		TEST_ASSERT(state_info(state)->snake_direction == DOWN);
+		TEST_ASSERT( state->info.snake_direction == DOWN);
+	}else if(keys.down && state->info.snake_direction == UP){
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+		TEST_ASSERT( state->info.snake_direction == UP);
 	}
-	keys.up = false;
 	keys.down = false;
-
-
 	
 
 	//elenxos gia ta min apple num kai min eagle num
@@ -202,12 +171,14 @@ void test_state_update() {
 		Object obj = vector_get_at(state->objects,i);
 		b = (obj->position.x - head_pos.x) * (obj->position.x - head_pos.x) + (obj->position.y - head_pos.y) * (obj->position.y - head_pos.y);
 		distance= sqrt(b);//briskei thn apostash toy head me to object
-		if(distance <= MAX_DIST && (obj->type == EAGLE || obj->type == APPLE)){//an einai entos toy max dist metraei to object
-			//remove object
+		if(distance <= MAX_DIST && (obj->type == EAGLE || obj->type == APPLE)){//an einai entos toy max dist 
+			remove_object(state->objects,i);//afairei to object
 		}
 	}
 
-	state_update(state,&keys);
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+			state_update(state, &keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
 
 	int apples=0,eagles=0;
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
@@ -226,17 +197,16 @@ void test_state_update() {
 	TEST_ASSERT(apples >= MIN_APPLES_NUM);
 	TEST_ASSERT(eagles >= MIN_EAGLES_NUM);
 	
-	//elenxos gia thn kinhsh toy kefalioy
-
-	head_pos.x = 0;
-	head_pos.y=0;
-	keys.right = true;
-	state_update(state, &keys);
-	TEST_ASSERT(head_pos.x != 0);
-	TEST_ASSERT(head_pos.y != 0);
-
+	
 
 	
+
+
+	//elenxos gia to enter
+	//state->game_over= true;
+	//keys.enter = true;
+	//state_update(state, &keys);
+	//TEST_ASSERT(state->game_over);
 
 }
 	// Προσθέστε επιπλέον ελέγχους

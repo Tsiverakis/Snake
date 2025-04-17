@@ -80,23 +80,3 @@ void state_update(State state, KeyState keys);
 // Καταστρέφει την κατάσταση state ελευθερώνοντας τη δεσμευμένη μνήμη.
 
 void state_destroy(State state);
-
-//dikes moy synarthseis gia tis askhseis 2,3
-
-void enter(KeyState keys, bool game_over, State state);
-
-void pause_unpause(KeyState keys, State state);
-
-void min_eagles_apples(State state, Vector2 head_pos);
-
-void n_key(KeyState keys, State state);
-
-void change_direction(State state, KeyState keys);
-
-void move_head(Vector2 new_head_pos, Vector2 head_pos, State state);
-
-void move_eagles(State state);
-
-void collisions(State state, Vector2 new_head_pos, int aflag);
-
-void keys_false(KeyState keys);
