@@ -80,6 +80,7 @@ static void add_random_objects(State state, ObjectType type, int num) {
 	}
 }
 
+//kanei thn leitoyrgia toy enter
 static void enter(KeyState keys, State state){
 	if(keys-> enter && state->game_over == true){//an paththei to enter kai to game exei teliwsei
 		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei sto shmeio (0,0)												// αυτόματη αποδέσμευση μνήμης
@@ -89,10 +90,11 @@ static void enter(KeyState keys, State state){
 		state->info.snake_direction = RIGHT;	// Αρχική κίνηση προς τα δεξιά
 		state->game_over=false;//allazei to game over afoy twra jana jekinaei
 		state->info.score = 0;//mhdenizei to score
-	}
+	}	
 	return;
 }
 
+//kanei thn leitoyrgia toy p
 static void pause_unpause(KeyState keys, State state){
 	if(keys->p && state->info.playing== true){//an paththei to p tote analoga se ti katastash brisketai to game thn allazei katallhla
 		state->info.paused = true;
@@ -105,6 +107,7 @@ static void pause_unpause(KeyState keys, State state){
 	return;
 }
 
+//elenxei an yparxei katallhlh posotha apples kai eagles kai an einai ligotera prosthetei osa xreiazontai
 static void min_eagles_apples(State state, Vector2 head_pos){
 	int apples=0,eagles=0;
 	double b,distance;
@@ -130,12 +133,14 @@ static void min_eagles_apples(State state, Vector2 head_pos){
 	return;
 }
 
+//kanei thn leitoyrgia toy n
 static void n_key(KeyState keys, State state){
 	if(keys->n && state->info.paused == true){// an to game einai paused kai paththei to n tote to frame counter gienete update state frames gia na mpei mia sto komati poy kanei tis allges kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
 		state->frame_counter=UPDATE_STATE_FRAMES;
 	}
 }
 
+//allazei thn kateythinsh toy snake
 static void change_direction(State state, KeyState keys){
 	
 	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei arxikopoiei to new head pos pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
@@ -150,19 +155,21 @@ static void change_direction(State state, KeyState keys){
 	return;
 }
 
+//metakinei to kefali toy snake
 static void move_head(Vector2 new_head_pos, Vector2 head_pos, State state){
 	new_head_pos=move_in_direction(head_pos,state->info.snake_direction , SNAKE_SIZE);//ginontai oi katalhles allages sth lista
 	list_insert_next(state->info.snake,list_last(state->info.snake),create_vector(new_head_pos));
 	return;
 }
 
+//koynaei ta eagles kai toys allazei thn kateythinsh
 static void move_eagles(State state){
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
 		Object obj = vector_get_at(state->objects,i);
 		if(obj->type == EAGLE){//an einai eagle
 			obj->position = move_in_direction(obj->position,obj->direction,EAGLE_SPEED);//kinhte pros thn lateythinsh toy
-
-			if (randf(0, 1) < EAGLE_TURN_PROB) {//isws na allajei h kateythinsh toy tyxaia
+			
+			if (randf(0, 1) < EAGLE_TURN_PROB) {//ena eagle exei 7% pithanothta na allajei kateythinsh
 				obj->direction = randi(0, 3); 
 			}
 		}
@@ -171,6 +178,7 @@ static void move_eagles(State state){
 	return;
 }
 
+//allazei ola ta keys se false gia na diagrafoyn kinhseis poy exoyn idh paixtei
 static void keys_false(KeyState keys){
 	keys->down=false;
 	keys->enter=false;
@@ -182,6 +190,7 @@ static void keys_false(KeyState keys){
 	return;
 }
 
+//afairei to object sthn thesh pos apo ena vector
 static void remove_object(Vector vec, int pos) {
     int size = vector_size(vec);
 
@@ -197,7 +206,8 @@ static void remove_object(Vector vec, int pos) {
     vector_remove_last(vec); //afairei to teleytaio stoixeio
 }
 
-static void collisions(State state, Vector2 new_head_pos, int aflag){
+//elenxei tis sygroyseis
+static void collisions(State state, Vector2 new_head_pos, int aflag, int end_flag){
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
 		Object obj = vector_get_at(state->objects,i);
 		for(int i =0; i<list_size(state->info.snake); i++){//prospenalash oloy toy snake
@@ -211,16 +221,10 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 			Vector2* snake_part = list_node_value(state->info.snake,node); 
 			if(CheckCollisionCircles(*snake_part,SNAKE_SIZE/2,obj->position,EAGLE_SIZE/2) && obj->type == EAGLE){//elenxei an to komati i toy snake sigroystike me aeto
 				state->game_over = true;
-				//if (state->info.snake != NULL) {
-				//	list_destroy(state->info.snake);//an xasei to snake diagrafetai
-				//	state->info.snake = NULL;
-				//}
+				//end_flag =1;
 			}else if(CheckCollisionCircles(new_head_pos,SNAKE_SIZE/2,*snake_part,SNAKE_SIZE/2) && i != list_size(state->info.snake)-2){//elenxei an to komati i toy snake sigroystike me to kefali
 				state->game_over = true;
-				//if (state->info.snake != NULL) {
-				//	list_destroy(state->info.snake);//an xasei to snake diagrafetai
-				//	state->info.snake = NULL;
-				//}
+				//end_flag =1;
 			}
 			
 		}
@@ -232,6 +236,10 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 		}
 	}
 	
+	//if(end_flag == 1){
+		//list_destroy(state->info.snake);
+		//end_flag =0;
+	//}
 	if(aflag == 0){//an den sigroystei me mhlo tote afairei thn oyra apo to snake
 		list_remove_next(state->info.snake,LIST_BOF);
 	}
@@ -296,7 +304,7 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 // Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
 void state_update(State state, KeyState keys) {
 	Vector2 head_pos= snake_head_pos(state->info.snake);
-	int aflag=0;
+	int aflag=0, end_flag=0;
 	Vector2 new_head_pos;
 	enter(keys,state);//den doyleyei
 	if(state->game_over == false){
@@ -317,14 +325,15 @@ void state_update(State state, KeyState keys) {
 			// elenxos gia ta koympia allaghs ths kateythisnhs toy fidioy
 			change_direction(state,keys);
 
-			//metakinei to snake head snake size sto snake direction
+			//metakinei to snake head_snake_size pros to snake_direction
 			move_head(new_head_pos,head_pos,state);
 	
 			//kinish aetwn
 			move_eagles(state);
+			
 
 			//sygroyseis me mhla kai aetoys
-			collisions(state,new_head_pos,aflag);
+			collisions(state,new_head_pos,aflag, end_flag);
 			
 			state->frame_counter=0;
 			//meta apo kathe update kanei ola ta keys false
