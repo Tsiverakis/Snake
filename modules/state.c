@@ -1,6 +1,6 @@
 
 #include <stdlib.h>
-
+#include <stdio.h>
 #include "../include/ADTVector.h"
 #include "../include/ADTList.h"
 #include "../include/state.h"
@@ -83,6 +83,7 @@ static void add_random_objects(State state, ObjectType type, int num) {
 //kanei thn leitoyrgia toy enter
 static void enter(KeyState keys, State state){
 	if(keys-> enter && state->game_over == true){//an paththei to enter kai to game exei teliwsei
+		list_destroy(state->info.snake);//diagrafei to prohgoymeno snake
 		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei sto shmeio (0,0)												// αυτόματη αποδέσμευση μνήμης
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){-SNAKE_SIZE, 0}));// ουρά
@@ -142,9 +143,13 @@ static void n_key(KeyState keys, State state){
 
 //allazei thn kateythinsh toy snake
 static void change_direction(State state, KeyState keys){
-	
+	printf("snake direction %d\n",state->info.snake_direction);
+	if(keys->up){
+		printf("TRUE\n");
+	}
 	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei arxikopoiei to new head pos pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
 		state->info.snake_direction = UP;
+		printf("MPHKE\n");
 	}else if(keys->left && state->info.snake_direction != RIGHT){
 		state->info.snake_direction = LEFT;
 	}else if(keys->right && state->info.snake_direction != LEFT){
@@ -207,7 +212,7 @@ static void remove_object(Vector vec, int pos) {
 }
 
 //elenxei tis sygroyseis
-static void collisions(State state, Vector2 new_head_pos, int aflag, int end_flag){
+static void collisions(State state, Vector2 new_head_pos, int aflag){
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
 		Object obj = vector_get_at(state->objects,i);
 		for(int i =0; i<list_size(state->info.snake); i++){//prospenalash oloy toy snake
@@ -221,10 +226,8 @@ static void collisions(State state, Vector2 new_head_pos, int aflag, int end_fla
 			Vector2* snake_part = list_node_value(state->info.snake,node); 
 			if(CheckCollisionCircles(*snake_part,SNAKE_SIZE/2,obj->position,EAGLE_SIZE/2) && obj->type == EAGLE){//elenxei an to komati i toy snake sigroystike me aeto
 				state->game_over = true;
-				//end_flag =1;
 			}else if(CheckCollisionCircles(new_head_pos,SNAKE_SIZE/2,*snake_part,SNAKE_SIZE/2) && i != list_size(state->info.snake)-2){//elenxei an to komati i toy snake sigroystike me to kefali
 				state->game_over = true;
-				//end_flag =1;
 			}
 			
 		}
@@ -236,10 +239,6 @@ static void collisions(State state, Vector2 new_head_pos, int aflag, int end_fla
 		}
 	}
 	
-	//if(end_flag == 1){
-		//list_destroy(state->info.snake);
-		//end_flag =0;
-	//}
 	if(aflag == 0){//an den sigroystei me mhlo tote afairei thn oyra apo to snake
 		list_remove_next(state->info.snake,LIST_BOF);
 	}
@@ -303,8 +302,11 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 // Ενημερώνει την κατάσταση state του παιχνιδιού μετά την πάροδο 1 frame.
 // Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
 void state_update(State state, KeyState keys) {
+	int counter =0;
+	counter++;
+	printf("counter %d\n",counter);
 	Vector2 head_pos= snake_head_pos(state->info.snake);
-	int aflag=0, end_flag=0;
+	int aflag=0;
 	Vector2 new_head_pos;
 	enter(keys,state);//den doyleyei
 	if(state->game_over == false){
@@ -320,7 +322,7 @@ void state_update(State state, KeyState keys) {
 		if(state->info.playing){//an to game den einai paused
 			state->frame_counter++;//prosthetei kathe fora poy kaleite h update dhladh kathe ena frame
 		}
-		if(state->frame_counter==UPDATE_STATE_FRAMES && (state->info.playing || (keys->n && state->info.paused)) && !state->game_over){
+		if(state->frame_counter == UPDATE_STATE_FRAMES-1 && (state->info.playing || (keys->n && state->info.paused)) && !state->game_over){
 	
 			// elenxos gia ta koympia allaghs ths kateythisnhs toy fidioy
 			change_direction(state,keys);
@@ -333,11 +335,15 @@ void state_update(State state, KeyState keys) {
 			
 
 			//sygroyseis me mhla kai aetoys
-			collisions(state,new_head_pos,aflag, end_flag);
+			collisions(state,new_head_pos,aflag);
 			
 			state->frame_counter=0;
 			//meta apo kathe update kanei ola ta keys false
 			keys_false(keys);
+			printf("ta keys eginan false\n");
+			
+			
+			
 		}
 	}
 
