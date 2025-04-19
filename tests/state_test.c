@@ -26,6 +26,15 @@ static bool double_equal(double a, double b) {
 	return fabs(a-b) < 1e-6;
 }
 
+static Object create_object(ObjectType type, Vector2 position, double size, Direction direction) {
+	Object obj = malloc(sizeof(*obj));
+	obj->type = type;
+	obj->position = position;
+	obj->size = size;
+	obj->direction = direction;
+	return obj;
+}
+
 // Ελέγχει την ισότητα δύο διανυσμάτων
 static bool vec2_equal(Vector2 a, Vector2 b) {
 	return double_equal(a.x, b.x) && double_equal(a.y, b.y);
@@ -55,8 +64,9 @@ static void remove_object(Vector vec, int pos) {
 static void snake_move_test(KeyState keys,State state){
 	keys->right= true;
 	if(keys->right && state->info.snake_direction != LEFT){
-		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		for (int i = 0; i < UPDATE_STATE_FRAMES; i++){
 			state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+		}
 
 		TEST_ASSERT( state->info.snake_direction == RIGHT);
 		
@@ -67,21 +77,17 @@ static void snake_move_test(KeyState keys,State state){
 		TEST_ASSERT( state->info.snake_direction == LEFT);
 	}
 	keys->right = false;
-	printf("right komple\n");
+
 	keys->up = true;
 	if(keys->up && state->info.snake_direction != DOWN){
 		for (int i = 0; i < UPDATE_STATE_FRAMES; i++){
 			state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 		}
-			
-
-		printf("PANW\n");
 		TEST_ASSERT( state->info.snake_direction == UP);
 	}else if(keys->up && state->info.snake_direction == DOWN){
 		for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
 			state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-		printf("KATW\n");
 		TEST_ASSERT( state->info.snake_direction == DOWN);
 	}
 	keys->up = false;
@@ -179,23 +185,18 @@ static void eagle_move_test(State state, KeyState keys){
 }
 //den exei teliwsei
 static void check_collisions(State state, KeyState keys){
-	Vector2 head_pos = snake_head_pos(state);
-	Object obj;
-	int score_before = state->info.score, size_before = list_size(state->info.snake);
-
-	for(int i=0; i < vector_size(state->objects); i++){
-		obj = vector_get_at(state->objects,i);
-		if(obj->type == APPLE){
-			break;
-		}
-	}
-	obj->position = head_pos;
+	int score_before = state->info.score;
+	int snake_size_before = list_size(state->info.snake);
+	Vector2 apple_position = snake_head_pos(state);
+	Object testing_apple = create_object(APPLE,apple_position,APPLE_SIZE,LEFT);
+	vector_insert_last(state->objects,testing_apple);
 	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
-			state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	TEST_ASSERT(list_size(state->info.snake) == size_before +1);
+	TEST_ASSERT(vec2_equal(snake_head_pos(state),testing_apple->position));
 	TEST_ASSERT(state->info.score == score_before +1);
-
+	TEST_ASSERT(list_size(state->info.snake) == snake_size_before +1);
+	return;
 }
 /////////////////////////////////////////////////////////////////////
 

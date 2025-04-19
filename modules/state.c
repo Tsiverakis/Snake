@@ -143,13 +143,8 @@ static void n_key(KeyState keys, State state){
 
 //allazei thn kateythinsh toy snake
 static void change_direction(State state, KeyState keys){
-	printf("snake direction %d\n",state->info.snake_direction);
-	if(keys->up){
-		printf("TRUE\n");
-	}
 	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei arxikopoiei to new head pos pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
 		state->info.snake_direction = UP;
-		printf("MPHKE\n");
 	}else if(keys->left && state->info.snake_direction != RIGHT){
 		state->info.snake_direction = LEFT;
 	}else if(keys->right && state->info.snake_direction != LEFT){
@@ -236,6 +231,7 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 			remove_object(state->objects,i);
 			state->info.score++;
 			aflag=1;
+			printf("MPHKE STO COLLISION\n");
 		}
 	}
 	
@@ -304,7 +300,6 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 void state_update(State state, KeyState keys) {
 	int counter =0;
 	counter++;
-	printf("counter %d\n",counter);
 	Vector2 head_pos= snake_head_pos(state->info.snake);
 	int aflag=0;
 	Vector2 new_head_pos;
@@ -340,10 +335,6 @@ void state_update(State state, KeyState keys) {
 			state->frame_counter=0;
 			//meta apo kathe update kanei ola ta keys false
 			keys_false(keys);
-			printf("ta keys eginan false\n");
-			
-			
-			
 		}
 	}
 
