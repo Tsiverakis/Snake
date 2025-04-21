@@ -40,6 +40,7 @@ typedef struct state_info {
 	Direction snake_direction;	// Προς τα πού κινείται το φίδι
 	bool playing;				// true αν το παιχνίδι είναι ενεργό (false μετά από game over)
 	bool paused;				// true αν το παιχνίδι είναι paused
+	bool game_over;
 	int score;					// το τρέχον σκορ
 }* StateInfo;
 

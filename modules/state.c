@@ -14,8 +14,7 @@
 struct state {
 	Vector objects;			// περιέχει στοιχεία Object (μήλα, αετοί)
 	struct state_info info;	// Γενικές πληροφορίες για την κατάσταση του παιχνιδιού
-	int frame_counter;		// Μετρητής frames
-	bool game_over;      
+	int frame_counter;		// Μετρητής frames    
 };
 
 
@@ -82,15 +81,15 @@ static void add_random_objects(State state, ObjectType type, int num) {
 
 //kanei thn leitoyrgia toy enter
 static void enter(KeyState keys, State state){
-	if(keys-> enter && state->game_over == true){//an paththei to enter kai to game exei teliwsei
+	if(keys-> enter && state->info.game_over == true){//an paththei to enter kai to game exei teliwsei
 		list_destroy(state->info.snake);//diagrafei to prohgoymeno snake
-		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei sto shmeio (0,0)												// αυτόματη αποδέσμευση μνήμης
+		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei to snake sthn arxikh toy katastash											// αυτόματη αποδέσμευση μνήμης
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){-SNAKE_SIZE, 0}));// ουρά
 	
 		state->info.snake_direction = RIGHT;	// Αρχική κίνηση προς τα δεξιά
-		state->game_over=false;//allazei to game over afoy twra jana jekinaei
-		state->info.score = 0;//mhdenizei to score
+		state->info.game_over=false;//allazei to game over afoy twra jana jekinaei
+		state->info.score = 0;
 	}	
 	return;
 }
@@ -136,14 +135,14 @@ static void min_eagles_apples(State state, Vector2 head_pos){
 
 //kanei thn leitoyrgia toy n
 static void n_key(KeyState keys, State state){
-	if(keys->n && state->info.paused == true){// an to game einai paused kai paththei to n tote to frame counter gienete update state frames gia na mpei mia sto komati poy kanei tis allges kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
+	if(keys->n && state->info.paused == true){// an to game einai paused kai paththei to n tote to frame counter gienete update state frames gia na mpei mia fora sto komati poy kanei tis allges kai meta na allajei se 0 etsi wste na mhn jana mpei mexri na arxiisei to frame counter na metraei pali
 		state->frame_counter=UPDATE_STATE_FRAMES;
 	}
 }
 
 //allazei thn kateythinsh toy snake
 static void change_direction(State state, KeyState keys){
-	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei arxikopoiei to new head pos pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
+	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei allazei to snake_direction pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
 		state->info.snake_direction = UP;
 	}else if(keys->left && state->info.snake_direction != RIGHT){
 		state->info.snake_direction = LEFT;
@@ -158,7 +157,7 @@ static void change_direction(State state, KeyState keys){
 //metakinei to kefali toy snake
 static void move_head(Vector2 new_head_pos, Vector2 head_pos, State state){
 	new_head_pos=move_in_direction(head_pos,state->info.snake_direction , SNAKE_SIZE);//ginontai oi katalhles allages sth lista
-	list_insert_next(state->info.snake,list_last(state->info.snake),create_vector(new_head_pos));
+	list_insert_next(state->info.snake,list_last(state->info.snake),create_vector((Vector2)new_head_pos));
 	return;
 }
 
@@ -169,7 +168,7 @@ static void move_eagles(State state){
 		if(obj->type == EAGLE){//an einai eagle
 			obj->position = move_in_direction(obj->position,obj->direction,EAGLE_SPEED);//kinhte pros thn lateythinsh toy
 			
-			if (randf(0, 1) < EAGLE_TURN_PROB) {//ena eagle exei 7% pithanothta na allajei kateythinsh
+			if (randf(0, 1) < EAGLE_TURN_PROB) {//ena eagle exei 7% pithanothta na allajei pros mia apo tis 4 kateythisneis me tyxai epilogh
 				obj->direction = randi(0, 3); 
 			}
 		}
@@ -210,8 +209,9 @@ static void remove_object(Vector vec, int pos) {
 static void collisions(State state, Vector2 new_head_pos, int aflag){
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
 		Object obj = vector_get_at(state->objects,i);
+		ListNode node;
 		for(int i =0; i<list_size(state->info.snake); i++){//prospenalash oloy toy snake
-			ListNode node;
+			
 			if(i == 0){
 				node = list_first(state->info.snake);
 			}else{
@@ -220,9 +220,9 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 			
 			Vector2* snake_part = list_node_value(state->info.snake,node); 
 			if(CheckCollisionCircles(*snake_part,SNAKE_SIZE/2,obj->position,EAGLE_SIZE/2) && obj->type == EAGLE){//elenxei an to komati i toy snake sigroystike me aeto
-				state->game_over = true;
+				state->info.game_over = true;
 			}else if(CheckCollisionCircles(new_head_pos,SNAKE_SIZE/2,*snake_part,SNAKE_SIZE/2) && i != list_size(state->info.snake)-2){//elenxei an to komati i toy snake sigroystike me to kefali
-				state->game_over = true;
+				state->info.game_over = true;
 			}
 			
 		}
@@ -231,7 +231,6 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 			remove_object(state->objects,i);
 			state->info.score++;
 			aflag=1;
-			printf("MPHKE STO COLLISION\n");
 		}
 	}
 	
@@ -254,8 +253,8 @@ State state_create() {
 	state->info.playing = true;			// Το παιχνίδι ξεκινάει αμέσως
 	state->info.paused = false;			// Χωρίς να είναι paused
 	state->info.score = 0;				// Αρχικό σκορ 0
+	state->info.game_over = false;      
 	state->frame_counter = 0;			// Αρχικό frame 0
-	state->game_over = false;
 	// Δημιουργούμε το φίδι
 	state->info.snake = list_create(free);													// αυτόματη αποδέσμευση μνήμης
 	list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
@@ -283,16 +282,16 @@ StateInfo state_info(State state) {
 // γωνία top_left και κάτω δεξιά bottom_right.
 
 List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
-	List so=list_create(NULL);//friaxnei ena list
+	List list=list_create(NULL);//friaxnei ena list
 	for (int i=0; i< vector_size(state->objects); i++){
 		Object obj=vector_get_at(state->objects,i);//pernei to object sthn thesh i apo to vector
 		if((obj->type == APPLE || obj->type == EAGLE) && top_left.x <= obj->position.x && top_left.y <= obj->position.y && bottom_right.x >= obj->position.x && bottom_right.y >= obj->position.x){
 			//h if elenxei an to obj einai apple h eagle kai an einai entos toy orthogonioy
-			list_insert_next(so,LIST_BOF,obj);//eisagei sthn so to obj
+			list_insert_next(list,LIST_BOF,obj);//eisagei sthn list to obj
 		}
 	}
 
-	return so;
+	return list;
 }
 
 // Ενημερώνει την κατάσταση state του παιχνιδιού μετά την πάροδο 1 frame.
@@ -304,7 +303,7 @@ void state_update(State state, KeyState keys) {
 	int aflag=0;
 	Vector2 new_head_pos;
 	enter(keys,state);//den doyleyei
-	if(state->game_over == false){
+	if(state->info.game_over == false){
 		//elenxei an paththei to p kai analoga stamataei h jekinaei to game
 		pause_unpause(keys,state);
 	
@@ -317,7 +316,8 @@ void state_update(State state, KeyState keys) {
 		if(state->info.playing){//an to game den einai paused
 			state->frame_counter++;//prosthetei kathe fora poy kaleite h update dhladh kathe ena frame
 		}
-		if(state->frame_counter == UPDATE_STATE_FRAMES-1 && (state->info.playing || (keys->n && state->info.paused)) && !state->game_over){
+
+		if(state->frame_counter == UPDATE_STATE_FRAMES && (state->info.playing || (keys->n && state->info.paused)) && !state->info.game_over){
 	
 			// elenxos gia ta koympia allaghs ths kateythisnhs toy fidioy
 			change_direction(state,keys);
