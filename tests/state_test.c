@@ -15,7 +15,6 @@ struct state {
 	Vector objects;			// περιέχει στοιχεία Object (μήλα, αετοί)
 	struct state_info info;	// Γενικές πληροφορίες για την κατάσταση του παιχνιδιού
 	int frame_counter;      // Μετρητής frames
-	bool game_over;
 };
 
 ///// Βοηθητικές συναρτήσεις ////////////////////////////////////////
@@ -26,14 +25,14 @@ static bool double_equal(double a, double b) {
 	return fabs(a-b) < 1e-6;
 }
 
-//static Object create_object(ObjectType type, Vector2 position, double size, Direction direction) {
-//	Object obj = malloc(sizeof(*obj));
-//	obj->type = type;
-//	obj->position = position;
-//	obj->size = size;
-//	obj->direction = direction;
-//	return obj;
-//}
+static Object create_object(ObjectType type, Vector2 position, double size, Direction direction) {
+	Object obj = malloc(sizeof(*obj));
+	obj->type = type;
+	obj->position = position;
+	obj->size = size;
+	obj->direction = direction;
+	return obj;
+}
 
 // Ελέγχει την ισότητα δύο διανυσμάτων
 static bool vec2_equal(Vector2 a, Vector2 b) {
@@ -184,20 +183,84 @@ static void eagle_move_test(State state, KeyState keys){
 	return;
 }
 
-//static void check_collisions(State state, KeyState keys){
-//	int score_before = state->info.score;
-//	int snake_size_before = list_size(state->info.snake);
-//	Vector2 apple_position = snake_head_pos(state);
-//	Object testing_apple = create_object(APPLE,apple_position,APPLE_SIZE,LEFT);
-//	vector_insert_last(state->objects,testing_apple);
-//	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
-//		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+static void check_collisions(State state, KeyState keys){
+	//elenxos gia ta mhla
+	int score_before = state->info.score;//krataei dedomena prin thn sygroysh gia na ginei o elenxos
+	int snake_size_before = list_size(state->info.snake);
+	Vector2 apple_position = snake_head_pos(state);//ftiaxnei ena apple se katallhlh thesh gia na sygroystei me to snake
+	apple_position.y += SNAKE_SIZE; // to y toy apple ebgene snake_size pio mikro sto y opote prosthetw snake size gia na ginei to collision
+	Object testing_apple = create_object(APPLE,apple_position,APPLE_SIZE,LEFT);
+	vector_insert_last(state->objects,testing_apple);
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
 
-	//TEST_ASSERT(vec2_equal(snake_head_pos(state),testing_apple->position));
-	//TEST_ASSERT(state->info.score == score_before +1);
-	//TEST_ASSERT(list_size(state->info.snake) == snake_size_before +1);
-//	return;
-//}
+	TEST_ASSERT(vec2_equal(snake_head_pos(state),testing_apple->position));//elenxei oti sygroysthkane
+	TEST_ASSERT(state->info.score == score_before +1);//elenxoi oti ola ekanan update
+	TEST_ASSERT(list_size(state->info.snake) == snake_size_before +1);
+
+
+	//elenxos gia thn sygroysh me snake part
+	keys->left = true;//ginontai oi parakatw allages sto snake direction etsi wste na kanei enan kyklo kai na sygroystei me kapoio snake part
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+	keys->left = false;
+	
+	TEST_ASSERT(snake_head_pos(state).x == 0);
+	keys->up = true;
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+	keys->up = false;
+	
+	TEST_ASSERT(snake_head_pos(state).x == 0);
+	keys->right = true;
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+	keys->right = false;
+	
+	TEST_ASSERT(snake_head_pos(state).x == 0);
+	Vector2* test;
+	Vector2 head_pos = snake_head_pos(state);
+	ListNode node;
+	int flag= 0;
+	for(int i =0; i< list_size(state->info.snake) - 1; i++){
+		if( i == 0){
+			node = list_first(state->info.snake);
+		}else{
+			node = list_next(state->info.snake,node);
+		}
+		test = list_node_value(state->info.snake,node);
+		if(CheckCollisionCircles(*test,SNAKE_SIZE/2,head_pos,SNAKE_SIZE/2)){//elenxei an sygroysthke me kapio snake part
+			flag = 1;
+			break;
+		}
+	}
+	
+	TEST_ASSERT(flag == 1);
+	TEST_ASSERT(!state->info.playing);//elenxei oti h state update blepei to collision kai to playing ginetetai false
+
+	//elenxos ths synarthshs enter
+	keys->enter = true;
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+	TEST_ASSERT(state->info.playing);//elenxos ths allaghs toy playing apo thn synarthsh enter
+	TEST_ASSERT(state->info.snake_direction == RIGHT);
+	TEST_ASSERT(snake_head_pos(state).x == 20);//elenxos ths arxikopoihshs toy snake sthn arxh (to 20 einai meta thn kinhsh toy snake size pros right)
+	TEST_ASSERT(snake_head_pos(state).y == 0);
+
+	//elenxos gia sygroysh me eagle
+	Vector2 eagle_position = snake_head_pos(state);//dhmioyrgei ena eagle kai kanei force ena collision me to ta to topothetei panw sto snake
+	Object testing_eagle = create_object(EAGLE,eagle_position,EAGLE_SIZE,LEFT);
+	vector_insert_last(state->objects,testing_eagle);
+	for (int i = 0; i < UPDATE_STATE_FRAMES; i++)
+		state_update(state, keys);	// χρειαζόμαστε πολλαπλά updates για να κινηθεί το φίδι
+
+	TEST_ASSERT(!state->info.playing);//elenxei oti h state update blepei to collision kai to playing ginetetai false
+	return;
+}
 /////////////////////////////////////////////////////////////////////
 
 
@@ -262,7 +325,7 @@ void test_state_update() {
 	eagle_move_test(state,&keys);
 
 	//elenxos gia ta collisions
-	//check_collisions(state, &keys);
+	check_collisions(state, &keys);
 
 
 }

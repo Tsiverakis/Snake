@@ -81,14 +81,15 @@ static void add_random_objects(State state, ObjectType type, int num) {
 
 //kanei thn leitoyrgia toy enter
 static void enter(KeyState keys, State state){
-	if(keys-> enter && state->info.game_over == true){//an paththei to enter kai to game exei teliwsei
+	if(keys-> enter && state->info.playing == false){//an paththei to enter kai to game exei teliwsei
+	
 		list_destroy(state->info.snake);//diagrafei to prohgoymeno snake
 		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei to snake sthn arxikh toy katastash											// αυτόματη αποδέσμευση μνήμης
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){-SNAKE_SIZE, 0}));// ουρά
 	
 		state->info.snake_direction = RIGHT;	// Αρχική κίνηση προς τα δεξιά
-		state->info.game_over=false;//allazei to game over afoy twra jana jekinaei
+		state->info.playing=true;//allazei to game over afoy twra jana jekinaei
 		state->info.score = 0;
 	}	
 	return;
@@ -142,6 +143,7 @@ static void n_key(KeyState keys, State state){
 
 //allazei thn kateythinsh toy snake
 static void change_direction(State state, KeyState keys){
+
 	if(keys->up && state->info.snake_direction != DOWN){//analoga me to poy prepei na kinhthei allazei to snake_direction pros ayth thn kateythinsh ean den einai antitheth apo to current snake direction
 		state->info.snake_direction = UP;
 	}else if(keys->left && state->info.snake_direction != RIGHT){
@@ -151,13 +153,14 @@ static void change_direction(State state, KeyState keys){
 	}else if(keys->down && state->info.snake_direction != UP){
 		state->info.snake_direction = DOWN;
 	}
+
 	return;
 }
 
 //metakinei to kefali toy snake
-static void move_head(Vector2 new_head_pos, Vector2 head_pos, State state){
-	new_head_pos=move_in_direction(head_pos,state->info.snake_direction , SNAKE_SIZE);//ginontai oi katalhles allages sth lista
-	list_insert_next(state->info.snake,list_last(state->info.snake),create_vector((Vector2)new_head_pos));
+static void move_head(Vector2 head_pos, State state){
+	head_pos=move_in_direction(head_pos,state->info.snake_direction , SNAKE_SIZE);//ginontai oi katalhles allages sth lista
+	list_insert_next(state->info.snake,list_last(state->info.snake),create_vector((Vector2)head_pos));
 	return;
 }
 
@@ -206,11 +209,11 @@ static void remove_object(Vector vec, int pos) {
 }
 
 //elenxei tis sygroyseis
-static void collisions(State state, Vector2 new_head_pos, int aflag){
+static void collisions(State state, Vector2 head_pos, int aflag){
 	for(int i = 0; i < vector_size(state->objects); i++){//prospelash twn objects
 		Object obj = vector_get_at(state->objects,i);
 		ListNode node;
-		for(int i =0; i<list_size(state->info.snake); i++){//prospenalash oloy toy snake
+		for(int i =0; i<list_size(state->info.snake)-1; i++){//prospenalash oloy toy snake
 			
 			if(i == 0){
 				node = list_first(state->info.snake);
@@ -220,14 +223,14 @@ static void collisions(State state, Vector2 new_head_pos, int aflag){
 			
 			Vector2* snake_part = list_node_value(state->info.snake,node); 
 			if(CheckCollisionCircles(*snake_part,SNAKE_SIZE/2,obj->position,EAGLE_SIZE/2) && obj->type == EAGLE){//elenxei an to komati i toy snake sigroystike me aeto
-				state->info.game_over = true;
-			}else if(CheckCollisionCircles(new_head_pos,SNAKE_SIZE/2,*snake_part,SNAKE_SIZE/2) && i != list_size(state->info.snake)-2){//elenxei an to komati i toy snake sigroystike me to kefali
-				state->info.game_over = true;
+				state->info.playing =false;
+			}else if(CheckCollisionCircles(head_pos,SNAKE_SIZE/2,*snake_part,SNAKE_SIZE/2) && i != list_size(state->info.snake)-2){//elenxei an to komati i toy snake sigroystike me to kefali
+				state->info.playing =false;
 			}
 			
 		}
 		
-		if(obj->type== APPLE && CheckCollisionCircles(new_head_pos, SNAKE_SIZE/2,obj->position, APPLE_SIZE/2 )){//an sigroystei me mhlo
+		if(obj->type== APPLE && CheckCollisionCircles(head_pos, SNAKE_SIZE/2,obj->position, APPLE_SIZE/2 )){//an sigroystei me mhlo
 			remove_object(state->objects,i);
 			state->info.score++;
 			aflag=1;
@@ -252,8 +255,7 @@ State state_create() {
 	// Γενικές πληροφορίες
 	state->info.playing = true;			// Το παιχνίδι ξεκινάει αμέσως
 	state->info.paused = false;			// Χωρίς να είναι paused
-	state->info.score = 0;				// Αρχικό σκορ 0
-	state->info.game_over = false;      
+	state->info.score = 0;				// Αρχικό σκορ 0     
 	state->frame_counter = 0;			// Αρχικό frame 0
 	// Δημιουργούμε το φίδι
 	state->info.snake = list_create(free);													// αυτόματη αποδέσμευση μνήμης
@@ -297,40 +299,37 @@ List state_objects(State state, Vector2 top_left, Vector2 bottom_right) {
 // Ενημερώνει την κατάσταση state του παιχνιδιού μετά την πάροδο 1 frame.
 // Το keys περιέχει τα πλήκτρα τα οποία ήταν πατημένα κατά το frame αυτό.
 void state_update(State state, KeyState keys) {
-	int counter =0;
-	counter++;
 	Vector2 head_pos= snake_head_pos(state->info.snake);
 	int aflag=0;
-	Vector2 new_head_pos;
-	enter(keys,state);//den doyleyei
-	if(state->info.game_over == false){
+	enter(keys,state);
+	if(state->info.playing == true){
 		//elenxei an paththei to p kai analoga stamataei h jekinaei to game
 		pause_unpause(keys,state);
-	
+		
 		// elenxos gia aetoys kai mhla
 		min_eagles_apples(state,head_pos);
-	
+		
 		//kanei th leitoyrgia toy n
 		n_key(keys,state);
-
-		if(state->info.playing){//an to game den einai paused
+		
+		if(state->info.playing && !state->info.paused){//an to game den einai paused
 			state->frame_counter++;//prosthetei kathe fora poy kaleite h update dhladh kathe ena frame
 		}
-
-		if(state->frame_counter == UPDATE_STATE_FRAMES && (state->info.playing || (keys->n && state->info.paused)) && !state->info.game_over){
-	
+		
+		if(state->frame_counter == UPDATE_STATE_FRAMES && state->info.playing && (!state->info.paused || (keys->n && state->info.paused))){
+			
 			// elenxos gia ta koympia allaghs ths kateythisnhs toy fidioy
 			change_direction(state,keys);
 
 			//metakinei to snake head_snake_size pros to snake_direction
-			move_head(new_head_pos,head_pos,state);
-	
+			move_head(head_pos,state);
+			head_pos = snake_head_pos(state->info.snake);//to head pos pernei thn timh meta poy metakinhthike
+
 			//kinish aetwn
 			move_eagles(state);
 			
-
 			//sygroyseis me mhla kai aetoys
-			collisions(state,new_head_pos,aflag);
+			collisions(state,head_pos,aflag);
 			
 			state->frame_counter=0;
 			//meta apo kathe update kanei ola ta keys false
