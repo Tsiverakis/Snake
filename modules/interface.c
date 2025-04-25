@@ -13,11 +13,6 @@ void interface_close() {//klhnei to parathiro
     CloseWindow();
 }
 
-//static void offset(Vector2 offset){
-//   offset.x -= SCREEN_WIDTH/2;   
-//   offset.y -= SCREEN_HEIGHT/2;
-//
-//}
 
 void interface_draw_frame(State state) {
 
@@ -25,16 +20,30 @@ void interface_draw_frame(State state) {
 
     ClearBackground(LIGHTGRAY);
 
+    Vector2 offset;
+    Vector2 *snake_head;
+    ListNode node;
+    node = list_last(state_info(state)->snake);
+    snake_head = list_node_value(state_info(state)->snake,node);
+
+    offset.x = SCREEN_WIDTH / 2 - snake_head->x;//ypologizei to offset gia na kentraristei h kamera
+    offset.y = SCREEN_HEIGHT / 2 - snake_head->y;
     List snake = state_info(state)->snake;
-    ListNode node = list_first(snake);
+    node = list_first(snake);
     while (node != LIST_EOF) {//ftiaxnei ena fidi apo mple kykloys
         Vector2* snake_part = list_node_value(snake, node);
-        //offset(*snake_part);
-        DrawCircle(snake_part->x, snake_part->y, SNAKE_SIZE / 2, BLUE);
+        DrawCircle(snake_part->x + offset.x, snake_part->y + offset.y, SNAKE_SIZE / 2, BLUE);
         node = list_next(snake, node);
     }
 
-    List objects = state_objects(state, (Vector2){0, 0}, (Vector2){SCREEN_WIDTH, SCREEN_HEIGHT});//ftiaxnei mia lista apo objects se sigkekrimena oria
+    Vector2 top_left,bottom_right;//ypologizei kapoia oria gia na ektipwnontai ta objects stis swstes theseis
+    top_left.x = snake_head->x - SCREEN_WIDTH * 200;
+    top_left.y = snake_head->y - SCREEN_HEIGHT * 200;
+
+    bottom_right.x =  snake_head->x + SCREEN_WIDTH * 200;
+    bottom_right.y = snake_head->y + SCREEN_HEIGHT * 200;
+
+    List objects = state_objects(state, top_left, bottom_right);//ftiaxnei mia lista apo objects se sigkekrimena oria
     node = list_first(objects);
     Object obj;
     Color color;
@@ -45,8 +54,7 @@ void interface_draw_frame(State state) {
        }else if (obj->type == EAGLE){
         color=BROWN;
        }
-       //offset(obj->position);
-        DrawCircle(obj->position.x, obj->position.y , OBJECT_SIZE / 2, color);//zwgrafizei enan kyklo me to antistoixo xrwma
+        DrawCircle(obj->position.x + offset.x, obj->position.y + offset.y, OBJECT_SIZE / 2, color);//zwgrafizei enan kyklo me to antistoixo xrwma
         node = list_next(objects, node);
     }
     list_destroy(objects);
@@ -58,7 +66,7 @@ void interface_draw_frame(State state) {
         DrawText(//emfanizei to parakatw minima
             "GAME OVER! PRESS [ENTER] TO RESTART",
             GetScreenWidth() / 2 - MeasureText("GAME OVER! PRESS [ENTER] TO RESTART", 20) / 2,
-            GetScreenHeight() / 2 - 50, 20, RED
+            GetScreenHeight() / 2 - 50, 20, BLACK
         );
     }
 

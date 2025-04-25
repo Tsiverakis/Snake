@@ -30,7 +30,7 @@ int main() {
 
     }
 
-    free(keys);//
+    free(keys);
     state_destroy(state);//apeleytherwnei ton xwro poy katalmbanei h state
     interface_close();//kleinei ta grafika
 
