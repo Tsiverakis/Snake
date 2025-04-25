@@ -14,12 +14,9 @@ int main() {
 
     KeyState keys = malloc(sizeof(*keys));
 
-    //ListNode node;
-    //Vector2* snake_head;
-
     while (!WindowShouldClose()) {
 
-        keys->up = IsKeyDown(KEY_UP);
+        keys->up = IsKeyDown(KEY_UP);//elenxoi gia to an patioyntai koympia
         keys->down = IsKeyDown(KEY_DOWN);
         keys->left = IsKeyDown(KEY_LEFT);
         keys->right = IsKeyDown(KEY_RIGHT);
@@ -28,7 +25,7 @@ int main() {
         keys->n = IsKeyDown(KEY_N);
 
         state_update(state, keys);//kanei ta updates sthn state
-        
+
         interface_draw_frame(state);//emfanizei ta grafika
 
     }

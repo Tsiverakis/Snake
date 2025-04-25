@@ -13,7 +13,14 @@ void interface_close() {//klhnei to parathiro
     CloseWindow();
 }
 
+//static void offset(Vector2 offset){
+//   offset.x -= SCREEN_WIDTH/2;   
+// offset.y -= SCREEN_HEIGHT/2;
+//
+//}
+
 void interface_draw_frame(State state) {
+
     BeginDrawing();
 
     ClearBackground(LIGHTGRAY);
@@ -22,6 +29,7 @@ void interface_draw_frame(State state) {
     ListNode node = list_first(snake);
     while (node != LIST_EOF) {//ftiaxnei ena fidi apo mple kykloys
         Vector2* snake_part = list_node_value(snake, node);
+        //offset(*snake_part);
         DrawCircle(snake_part->x, snake_part->y, SNAKE_SIZE / 2, BLUE);
         node = list_next(snake, node);
     }
@@ -37,6 +45,7 @@ void interface_draw_frame(State state) {
        }else if (obj->type == EAGLE){
         color=BROWN;
        }
+       //offset(obj->position);
         DrawCircle(obj->position.x, obj->position.y , OBJECT_SIZE / 2, color);//zwgrafizei enan kyklo me to antistoixo xrwma
         node = list_next(objects, node);
     }
