@@ -82,12 +82,16 @@ static void add_random_objects(State state, ObjectType type, int num) {
 //kanei thn leitoyrgia toy enter
 static void enter(KeyState keys, State state){
 	if(keys-> enter && state->info.playing == false){//an paththei to enter kai to game exei teliwsei
-	
+		
+		vector_destroy(state->objects);//diagrafei to prohgoymeno vector me ta objects
+		
 		list_destroy(state->info.snake);//diagrafei to prohgoymeno snake
+
 		state->info.snake = list_create(free);//ftiaxnei th lista toy snake kai to arxikopoiei to snake sthn arxikh toy katastash											// αυτόματη αποδέσμευση μνήμης
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){0, 0}));			// κεφάλι
 		list_insert_next(state->info.snake, LIST_BOF, create_vector((Vector2){-SNAKE_SIZE, 0}));// ουρά
-	
+		
+		state->objects = vector_create(0,NULL);//ftiaxnei ena kainoyrgio adio vector
 		state->info.snake_direction = RIGHT;	// Αρχική κίνηση προς τα δεξιά
 		state->info.playing=true;//allazei to game over afoy twra jana jekinaei
 		state->info.score = 0;
@@ -97,13 +101,11 @@ static void enter(KeyState keys, State state){
 
 //kanei thn leitoyrgia toy p
 static void pause_unpause(KeyState keys, State state){
-	if(keys->p && state->info.playing== true){//an paththei to p tote analoga se ti katastash brisketai to game thn allazei katallhla
+	if(keys->p && state->info.playing== true && !state->info.paused){//an paththei to p tote analoga se ti katastash brisketai to game thn allazei katallhla
 		state->info.paused = true;
-		state->info.playing = false;
 		return ;
-	}else if (keys->p && state->info.playing == false){
+	}else if (keys->p && state->info.playing && state->info.paused){
 		state->info.paused = false;
-		state->info.playing = true;
 	}
 	return;
 }
