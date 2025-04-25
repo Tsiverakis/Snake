@@ -10,8 +10,8 @@
 #define EAGLE_SPEED 5
 #define APPLE_SIZE 30
 #define EAGLE_TURN_PROB 0.07
-#define MIN_APPLES_NUM 2000
-#define MIN_EAGLES_NUM 2000
+#define MIN_APPLES_NUM 100
+#define MIN_EAGLES_NUM 100
 #define MIN_DIST (0.7 * SCREEN_WIDTH)    
 #define MAX_DIST (1.5 * SCREEN_WIDTH)
 

@@ -15,7 +15,7 @@ void interface_close() {//klhnei to parathiro
 
 //static void offset(Vector2 offset){
 //   offset.x -= SCREEN_WIDTH/2;   
-// offset.y -= SCREEN_HEIGHT/2;
+//   offset.y -= SCREEN_HEIGHT/2;
 //
 //}
 
