@@ -74,4 +74,13 @@ end of note
 Η main συνάρτηση βρίσκεται στο αρχείο game.c και είναι ο "κορμός" του παιχνιδιού, όπου συνδιάζονται όλες οι συναρτήσεις για να λειτουργήσει το παιχνίδι.
 
 
-Eυχαριστώ πολύ
+
+note
+
+Στο τελευταίο push στο github μου έβγαλε το παρακάτω error:
+
+The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings.
+
+Δεν ξέρω αν τα test του github έχουν κάποια σχέση με την αξιολόγηση,αλλά πριν τελειώσει το limit κανένα test δεν μου έβγαζε errors.
+
+Eυχαριστώ πολύ!!!
