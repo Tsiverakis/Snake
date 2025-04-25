@@ -16,7 +16,7 @@
 #define MAX_DIST (1.5 * SCREEN_WIDTH)
 
 #define SCREEN_WIDTH 800	// Πλάτος της οθόνης
-#define SCREEN_HEIGHT 800	// Υψος της οθόνης
+#define SCREEN_HEIGHT 600	// Υψος της οθόνης
 
 typedef enum {
 	UP, DOWN, LEFT, RIGHT
